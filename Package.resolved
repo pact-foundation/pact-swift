@@ -5,7 +5,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pact-foundation/pact-swift-xcframework",
       "state" : {
-        "revision" : "34de8f14003cc555a841765e21cf1a527e1cb703",
+        "revision" : "21c64b4626695d803a7b85145394964194b34921",
         "version" : "0.5.12"
       }
     },
