@@ -21,7 +21,7 @@ Note: see [Upgrading][upgrading] for notes on upgrading and breaking changes.
 
 #### Xcode
 
-1. Enter `https://github.com/pact-reference/pact-swift` in [Choose Package Repository](./Documentation/images/08_xcode_spm_search.png) search bar
+1. Enter `https://github.com/pact-foundation/pact-swift` in [Choose Package Repository](./Documentation/images/08_xcode_spm_search.png) search bar
 2. Optionally set a minimum version when [Choosing Package Options](./Documentation/images/09_xcode_spm_options.png)
 3. Add `PactSwift` to your [test](./Documentation/images/10_xcode_spm_add_package.png) target. Do not embed it in your application target.
 
@@ -31,7 +31,7 @@ Note: see [Upgrading][upgrading] for notes on upgrading and breaking changes.
 dependencies: [
   .package(
     url: "https://github.com/pact-foundation/pact-swift.git",
-    .upToNextMinor(from: "1.0.0")
+    .upToNextMinor(from: "2.0.0")
   )
 ]
 ```
@@ -315,6 +315,6 @@ Logo and branding images provided by [@cjmlgrto](https://github.com/cjmlgrto).
 [pact-broker-client]: https://github.com/pact-foundation/pact_broker-client
 [pact-docs]: https://docs.pact.io
 [pact-slack]: http://slack.pact.io
-[pact-swift-example-generators]: https://github.com/surpher/PactSwift/tree/main/Sources/ExampleGenerators
-[pact-swift-matchers]: https://github.com/surpher/PactSwift/tree/main/Sources/Matchers
+[pact-swift-example-generators]: https://github.com/pact-foundation/pact-swift/tree/main/Sources/ExampleGenerators
+[pact-swift-matchers]: https://github.com/pact-foundation/pact-swift/tree/main/Sources/Matchers
 [pact-twitter]: http://twitter.com/pact_up

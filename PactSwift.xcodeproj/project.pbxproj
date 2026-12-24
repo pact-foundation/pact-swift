@@ -687,7 +687,7 @@
 			);
 			mainGroup = AD8817F4242C715A00BF510D;
 			packageReferences = (
-				A75EC3AF294313940054BADB /* XCRemoteSwiftPackageReference "PactSwiftMockServer" */,
+				A75EC3AF294313940054BADB /* XCRemoteSwiftPackageReference "pact-swift-xcframework" */,
 				AD4EC7682C0C278600DEE0E9 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
 			);
 			productRefGroup = AD8817FF242C715A00BF510D /* Products */;
@@ -1187,12 +1187,12 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		A75EC3AF294313940054BADB /* XCRemoteSwiftPackageReference "PactSwiftMockServerXCFramework" */ = {
+		A75EC3AF294313940054BADB /* XCRemoteSwiftPackageReference "pact-swift-xcframework" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/surpher/PactSwiftMockServerXCFramework";
+			repositoryURL = "https://github.com/pact-foundation/pact-swift-xcframework";
 			requirement = {
 				kind = exactVersion;
-				version = 1.2.0;
+				version = 0.5.12;
 			};
 		};
 		AD4EC7682C0C278600DEE0E9 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
@@ -1208,12 +1208,12 @@
 /* Begin XCSwiftPackageProductDependency section */
 		A75EC3B2294319070054BADB /* PactSwiftMockServer */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A75EC3AF294313940054BADB /* XCRemoteSwiftPackageReference "PactSwiftMockServer" */;
+			package = A75EC3AF294313940054BADB /* XCRemoteSwiftPackageReference "pact-swift-xcframework" */;
 			productName = PactSwiftMockServer;
 		};
 		A75EC3B42943190F0054BADB /* PactSwiftMockServer */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A75EC3AF294313940054BADB /* XCRemoteSwiftPackageReference "PactSwiftMockServer" */;
+			package = A75EC3AF294313940054BADB /* XCRemoteSwiftPackageReference "pact-swift-xcframework" */;
 			productName = PactSwiftMockServer;
 		};
 		AD4EC7692C0C278600DEE0E9 /* InlineSnapshotTesting */ = {

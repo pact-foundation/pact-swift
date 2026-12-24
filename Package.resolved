@@ -1,12 +1,12 @@
 {
   "pins" : [
     {
-      "identity" : "pactswiftmockserverxcframework",
+      "identity" : "pact-swift-xcframework",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/surpher/PactSwiftMockServerXCFramework",
+      "location" : "https://github.com/pact-foundation/pact-swift-xcframework",
       "state" : {
-        "revision" : "21a60c0eb13807e80fa34ab8089e2bbe35280db4",
-        "version" : "1.2.0"
+        "revision" : "21c64b4626695d803a7b85145394964194b34921",
+        "version" : "0.5.12"
       }
     },
     {

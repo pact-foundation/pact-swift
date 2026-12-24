@@ -6,7 +6,7 @@ let package = Package(
 	name: "PactSwift",
 
 	platforms: [
-		.macOS(.v13),
+		.macOS("14.0"),
 		.iOS(.v16),
 	],
 
@@ -18,8 +18,8 @@ let package = Package(
 	],
 
 	dependencies: [
-		.package(url: "https://github.com/surpher/PactSwiftMockServerXCFramework", exact: "0.0.1"),
-		.package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.16.0"),
+		.package(url: "https://github.com/pact-foundation/pact-swift-xcframework", exact: "0.5.12"),
+		.package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.16.0"),
 	],
 
 	targets: [
@@ -28,7 +28,7 @@ let package = Package(
 		.target(
 			name: "PactSwift",
 			dependencies: [
-				.product(name: "PactSwiftMockServer", package: "PactSwiftMockServerXCFramework", condition: .when(platforms: [.iOS, .macOS])),
+				.product(name: "PactSwiftMockServer", package: "pact-swift-xcframework", condition: .when(platforms: [.iOS, .macOS])),
 			],
 			path: "./Sources"
 		),
