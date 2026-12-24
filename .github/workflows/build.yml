@@ -20,17 +20,27 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        host: [macos-14]
-        platform: [ios, macos]
         include:
-          - platform: ios
+          - host: macos-15
+            xcode: "16.4"
+            platform: ios
             scheme: "PactSwift-iOS"
-            destination: "platform=iOS Simulator,name=iPhone 15 Pro"
-          - platform: macos
+            destination: "platform=iOS Simulator,name=iPhone 16 Pro,OS=18.5"
+          - host: macos-15
+            xcode: "16.4"
+            platform: macos
             scheme: "PactSwift-macOS"
             destination: "platform=macOS"
-          - host: macos-14
-            xcode: 15.3
+          - host: macos-15
+            xcode: "26.3"
+            platform: ios
+            scheme: "PactSwift-iOS"
+            destination: "platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2"
+          - host: macos-15
+            xcode: "26.3"
+            platform: macos
+            scheme: "PactSwift-macOS"
+            destination: "platform=macOS"
 
     env:
       SCHEME: ${{ matrix.scheme }}

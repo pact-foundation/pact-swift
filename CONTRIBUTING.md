@@ -96,12 +96,12 @@ All contributions to this project are also under this license as per [GitHub's T
 [core-contributor]: Documentation/CORE_CONTRIBUTOR.md
 [fork-docs]: https://help.github.com/articles/working-with-forks/
 [github-terms-contribution]: https://help.github.com/en/github/site-policy/github-terms-of-service#6-contributions-under-repository-license
-[good-first-issue]: https://github.com/surpher/PactSwift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22
-[issues]: https://github.com/surpher/PactSwift/issues
+[good-first-issue]: https://github.com/pact-foundation/pact-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22
+[issues]: https://github.com/pact-foundation/pact-swift/issues
 [license]: LICENSE.md
-[new-issue]: https://github.com/surpher/PactSwift/issues/new/choose
+[new-issue]: https://github.com/pact-foundation/pact-swift/issues/new/choose
 [pr-template]: .github/PULL_REQUEST_TEMPLATE.md
 [pr-docs]: https://help.github.com/en/github/collaborating-with-issues-and-pull-requests/requesting-a-pull-request-review
-[readme]: https://github.com/surpher/PactSwift#readme
-[repo]: https://github.com/surpher/PactSwift
+[readme]: https://github.com/pact-foundation/pact-swift#readme
+[repo]: https://github.com/pact-foundation/pact-swift
 [semantic-commit-messages]: https://gist.github.com/joshbuchea/6f47e86d2510bce28f8e7f42ae84c716

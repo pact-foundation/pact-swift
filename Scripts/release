@@ -76,9 +76,12 @@ fi
 ##############################
 
 # Get the latest release tag
-LATEST_TAG=`git describe --match "v[0-9].*" --abbrev=0 HEAD`
+LATEST_TAG=`git describe --match "v[0-9].*" --abbrev=0 HEAD 2>/dev/null`
 
-echo "ℹ️  The last release tag number is: ${LATEST_TAG}"
+# Without a previous release tag, record the full history ("..HEAD" would be an empty range)
+LOG_RANGE="${LATEST_TAG:+${LATEST_TAG}..}HEAD"
+
+echo "ℹ️  The last release tag number is: ${LATEST_TAG:-none}"
 
 read -r -p "Did you provide the correctly incremented number for the new release tag? [Y/n] " -n 1 USER_INPUT
 echo
@@ -91,7 +94,7 @@ handleInput $USER_INPUT
 echo
 
 echo "ℹ️  The following commits will be recorded with the tag:"
-git log --pretty='* %h - %s (%an)' ${LATEST_TAG}..HEAD
+git log --pretty='* %h - %s (%an)' ${LOG_RANGE}
 echo
 
 read -r -p "Have you prepared a draft release on GitHub.com? [Y/n] " -n 1 USER_INPUT
@@ -130,7 +133,7 @@ function pushNewVersion {
 	updateVersionFile "$VERSION"
 
 	echo ${RELEASE_NAME} > TAG_MESSAGE_FILE.md
-	git log --pretty='* %h - %s (%an)' ${LATEST_TAG}..HEAD >> TAG_MESSAGE_FILE.md
+	git log --pretty='* %h - %s (%an)' ${LOG_RANGE} >> TAG_MESSAGE_FILE.md
 
 	git add $VERSION_FILE
 	git add $CONFIGURATION_FILE
@@ -174,11 +177,16 @@ echo "🏗  Generating release notes into $RELEASE_NOTES"
 # backup the existing CHANGELOG.md to CHANGELOG.backup
 cp $RELEASE_NOTES ${RELEASE_NOTES}.backup
 
+# A dry run must leave CHANGELOG.md as it was, even if a later check fails
+if [ -n "$DRY_RUN" ]; then
+	trap 'mv -f "${RELEASE_NOTES}.backup" "$RELEASE_NOTES"; rm -f "${RELEASE_NOTES}.next"' EXIT
+fi
+
 # Prepare the title for this release
 echo "# ${VERSION} - ${RELEASE_NAME}" > ${RELEASE_NOTES}.next
 
 # Get the commits from last change
-git log --pretty='* %h - %s (%an)' ${LATEST_TAG}..HEAD >> ${RELEASE_NOTES}.next
+git log --pretty='* %h - %s (%an)' ${LOG_RANGE} >> ${RELEASE_NOTES}.next
 
 # Stage the updated CHANGELOG.md
 git add $RELEASE_NOTES || { die "Failed to add ${RELEASE_NOTES} to INDEX"; }
@@ -205,7 +213,7 @@ if [ -z "$DRY_RUN" ]; then
 	echo "--------  ✏️   Name: 	$RELEASE_NAME"
 	echo "--------"
 	echo "--------  🚀  Go and link you draft release for '$VERSION_TAG' with this tagged commit."
-	echo "--------  🔗  https://github.com/pact-reference/pact-swift/releases"
+	echo "--------  🔗  https://github.com/pact-foundation/pact-swift/releases"
 	echo
 
 else
@@ -216,6 +224,8 @@ fi
 # Cleanup          #
 ####################
 
-rm ${RELEASE_NOTES}.next
-rm ${RELEASE_NOTES}.backup
-rm TAG_MESSAGE_FILE.md
+if [ -z "$DRY_RUN" ]; then
+	rm ${RELEASE_NOTES}.next
+	rm ${RELEASE_NOTES}.backup
+	rm TAG_MESSAGE_FILE.md
+fi
