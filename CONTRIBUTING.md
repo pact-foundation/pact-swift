@@ -7,7 +7,7 @@ Read [CODE_OF_CONDUCT.md][code-of-conduct] first.
 Before submitting a new GitHub issue, please make sure to:
 
 - Read the `README` for [this repo][readme].
-- Read other documentation in this repo.
+- Read other documentation in this repo. If you're moving from version 1, start with the [migration guide][migrating].
 - Search the [existing issues][issues] for similar issues.
 
 If the above doesn't help, please [submit an issue][new-issue] via GitHub.
@@ -15,6 +15,8 @@ If the above doesn't help, please [submit an issue][new-issue] via GitHub.
 **Note**: If you want to report a regression (something that has worked before, but broke with a new release), please label your issue with the `regression` label. This enables us to quickly detect and fix regressions.
 
 ## Contributing Code
+
+[Architecture][architecture] explains how the project's repositories fit together and which one a change belongs in. Read it first: some of the types you use through `PactSwift` live in [`pact-swift-mock-server`][mock-server].
 
 ### Finding things to do
 
@@ -24,17 +26,12 @@ If you want to work on something else, such as a new feature or fixing a bug, it
 
 ### Prepare the tools
 
-Use Homebrew to install [SwiftLint](https://github.com/realm/SwiftLint):
+You need a Mac with Apple silicon and Xcode 16.4 or later.
+
+Use Homebrew to install [SwiftLint](https://github.com/realm/SwiftLint) and [xcbeautify](https://github.com/cpisciotta/xcbeautify):
 
 ```sh
-brew install swiftlint
-```
-
-Install [xcbeautify](https://github.com/thii/xcbeautify)
-
-```sh
-brew tap thii/xcbeautify https://github.com/thii/xcbeautify.git
-brew install xcbeautify
+brew install swiftlint xcbeautify
 ```
 
 ### Checking out the Code
@@ -43,8 +40,10 @@ brew install xcbeautify
 - Clone your fork (consult [GitHub documentation][fork-docs] about managing your forks):
 
 ```sh
-git clone git@github.com:<YOUR_GITHUB_USER>/PactSwift.git`
+git clone git@github.com:<YOUR_GITHUB_USER>/pact-swift.git
 ```
+
+- Open `PactSwift.xcodeproj`. Xcode downloads the dependencies, so there's nothing else to build.
 
 #### Workflow
 
@@ -56,8 +55,14 @@ git clone git@github.com:<YOUR_GITHUB_USER>/PactSwift.git`
 ## Testing
 
 - Please write unit tests for your code changes.
-- Run the unit tests with `⌘U` in Xcode before submitting your Pull Request.
-- Run tests in CLI `$PROJECT_DIR/Scripts/run_tests`
+- Run the unit tests with `⌘U` in Xcode before submitting your Pull Request. Use the `PactSwift-iOS` and `PactSwift-macOS` schemes.
+- To run everything from the command line, use `./Scripts/run_tests`. If you don't have the simulator it expects, name one that you have:
+
+```sh
+SIMULATOR_NAME='iPhone 17 Pro' ./Scripts/run_tests
+```
+
+- CI runs the same tests on your pull request, on iOS and macOS with two versions of Xcode. A maintainer may have to approve the run if it's your first pull request.
 
 ## Submitting a Pull Request
 
@@ -90,6 +95,7 @@ All contributions to this project are also under this license as per [GitHub's T
 > This project is open source under the MIT license, which means you have full access to the source code and can modify it to fit your own needs. You are responsible for how you use _PactSwift_.
 
 <!-- Links: -->
+[architecture]: Documentation/ARCHITECTURE.md
 [code-of-conduct]: CODE_OF_CONDUCT.md
 [conventional-commits]: https://www.conventionalcommits.org/en/v1.0.0/
 [commit-messages]: https://chris.beams.io/posts/git-commit/
@@ -99,6 +105,8 @@ All contributions to this project are also under this license as per [GitHub's T
 [good-first-issue]: https://github.com/pact-foundation/pact-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22
 [issues]: https://github.com/pact-foundation/pact-swift/issues
 [license]: LICENSE.md
+[migrating]: Documentation/MIGRATING.md
+[mock-server]: https://github.com/pact-foundation/pact-swift-mock-server
 [new-issue]: https://github.com/pact-foundation/pact-swift/issues/new/choose
 [pr-template]: .github/PULL_REQUEST_TEMPLATE.md
 [pr-docs]: https://help.github.com/en/github/collaborating-with-issues-and-pull-requests/requesting-a-pull-request-review

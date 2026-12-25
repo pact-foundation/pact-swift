@@ -1,21 +1,15 @@
 # Security Policy
 
-## Supported Versions
+This policy covers `pact-swift`, [`pact-swift-mock-server`](https://github.com/pact-foundation/pact-swift-mock-server) and [`pact-swift-xcframework`](https://github.com/pact-foundation/pact-swift-xcframework).
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+## Supported versions
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+Only the latest release gets security fixes. Version 1 and earlier, published from `surpher/PactSwift`, are no longer supported.
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please don't open a public issue. [Report it privately](https://github.com/pact-foundation/pact-swift/security/advisories/new) instead, even if the problem is in one of the other two repositories. Only the maintainers can see your report.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Include the version you use, what an attacker could do, and the steps to reproduce it.
+
+This is a community project, so we can't promise a response time. If the problem is in the Rust core rather than the Swift code, we may ask you to report it to [`pact-reference`](https://github.com/pact-foundation/pact-reference) too.

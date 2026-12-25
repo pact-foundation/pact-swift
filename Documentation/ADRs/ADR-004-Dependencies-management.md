@@ -1,5 +1,8 @@
 # ADR-004: Dependency Management
 
+> [!NOTE]
+> This decision is out of date and kept for its history. See [Architecture](../ARCHITECTURE.md) for how the project is structured now.
+
 ## Context
 
 Almost all software we write depends on some other code, library or development tool which allows us to build what we want faster. Although this project attempts to avoid bringing in 3rd party dependencies, there are is functionality already written that is critical to this projects success.

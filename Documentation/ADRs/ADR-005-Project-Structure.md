@@ -1,5 +1,8 @@
 # ADR-005: Project Structure
 
+> [!NOTE]
+> This decision is out of date and kept for its history. See [Architecture](../ARCHITECTURE.md) for how the project is structured now.
+
 ## Context
 
 `PactSwift` takes advantage of Mock Server FFI binaries built from shared Rust code. These are generally large binary files when it comes to iOS and macOS platforms and we are limited with hosting them in the GitHub repo. The FFI also follows it's own source and changes are available independently to changes to `PactSwift`'s functionality. Separating the responsibilities would be welcomed.
