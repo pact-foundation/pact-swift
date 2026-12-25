@@ -51,7 +51,7 @@ These would make good contributions:
 - **Log level:** `ProviderVerifier.Options` accepts a `logLevel` but ignores it.
 - **Filters:** when verifying a provider, only the first state or description in a filter is used.
 - **Linux:** version 1 supported it and version 2 doesn't. `Scripts/build_test_linux` and `Scripts/build_rust_dependencies` are left over from then.
-- **Mock server:** see its [known issues][mock-server-issues]. The most important is that its pull requests aren't tested automatically.
+- **Mock server:** see its [known issues][mock-server-issues].
 
 [adr-002]: Documentation/ADRs/ADR-002-Coding_standard.md
 [adr-003]: Documentation/ADRs/ADR-003-Organization_of_type_members.md
