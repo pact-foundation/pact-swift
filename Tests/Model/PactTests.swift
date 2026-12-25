@@ -22,6 +22,6 @@ final class PactTests: XCTestCase {
 
 	func testPactVersion() throws {
 		let pact = Pact(consumer: "Consumer", provider: "Provider")
-		XCTAssertEqual(pact.ffi_version, "0.5.4")
+		XCTAssertEqual(pact.ffi_version, "0.5.12")
 	}
 }

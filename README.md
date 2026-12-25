@@ -9,7 +9,7 @@
   <img src="Documentation/images/pact-swift.png" width="350" alt="PactSwift logo" />
 </p>
 
-This framework provides a Swift DSL for generating and verifying [Pact][pact-docs] contracts. It provides the mechanism for [Consumer-Driven Contract Testing](https://dius.com.au/2016/02/03/pact-101-getting-started-with-pact-and-consumer-driven-contract-testing/) between dependent systems where the integration is based on HTTP. `PactSwift` allows you to test the communication boundaries between your app and services it integrates with.
+This framework provides a Swift DSL for generating and verifying [Pact][pact-docs] contracts. It provides the mechanism for [Consumer-Driven Contract Testing](https://docs.pact.io/#consumer-driven-contracts) between dependent systems where the integration is based on HTTP. `PactSwift` allows you to test the communication boundaries between your app and services it integrates with.
 
 `PactSwift` implements (most of) [Pact Specification v4][pact-specification-v4] and runs the mock service "in-process". No need to set up any external mock services, stubs or extra tools 🎉. It supports contract creation along with client verification. It also supports provider verification and interaction with a Pact broker.
 
@@ -21,7 +21,7 @@ Note: see [Upgrading][upgrading] for notes on upgrading and breaking changes.
 
 #### Xcode
 
-1. Enter `https://github.com/pact-reference/pact-swift` in [Choose Package Repository](./Documentation/images/08_xcode_spm_search.png) search bar
+1. Enter `https://github.com/pact-foundation/pact-swift` in [Choose Package Repository](./Documentation/images/08_xcode_spm_search.png) search bar
 2. Optionally set a minimum version when [Choosing Package Options](./Documentation/images/09_xcode_spm_options.png)
 3. Add `PactSwift` to your [test](./Documentation/images/10_xcode_spm_add_package.png) target. Do not embed it in your application target.
 
@@ -31,7 +31,7 @@ Note: see [Upgrading][upgrading] for notes on upgrading and breaking changes.
 dependencies: [
   .package(
     url: "https://github.com/pact-foundation/pact-swift.git",
-    .upToNextMinor(from: "1.0.0")
+    .upToNextMinor(from: "2.0.0")
   )
 ]
 ```
@@ -59,34 +59,17 @@ import PactSwift
 
 @testable import ExampleProject
 
-class PassingTestsExample: XCTestCase {
-
-  var builder: PactBuilder!
-
-  override func setUpWithError() throws {
-    try super.setUpWithError()
-
-    guard builder == nil else {
-      return
-    }
-
-    let pact = try Pact(consumer: "Consumer", provider: "Provider")
-      .withSpecification(.v4)
-
-    let config = PactBuilder.Config(pactDirectory: ProcessInfo.processInfo.environment["PACT_OUTPUT_DIR"])
-    builder = PactBuilder(pact: pact, config: config)
-  }
+final class PassingTestsExample: XCTestCase {
 
   // MARK: - Tests
 
-  func testGetUsers() {
-    try builder.
+  func testGetUsers() async throws {
+    let builder = try makeBuilder()
+
+    try builder
       .uponReceiving("A request for a list of users")
-      .given(ProviderState(description: "users exist", params: ["first_name": "John", "last_name": "Tester"])
-      .withRequest(
-        method: .GET,
-        path: "/api/users",
-      )
+      .given("users exist")
+      .withRequest(method: .GET, path: "/api/users")
       .willRespond(with: 200) { response in
         try response.jsonBody(
           .like(
@@ -108,28 +91,29 @@ class PassingTestsExample: XCTestCase {
         )
       }
 
-      try await builder.verify { ctx in
-        let apiClient = RestManager(baseUrl: ctx.mockServerURL)
-        let users = try await apiClient.getUsers()
+    try await builder.verify { context in
+      let apiClient = RestManager(baseUrl: context.mockServerURL)
+      let users = try await apiClient.getUsers()
 
-        XCTAssertEqual(users.first?.firstName, "John")
-        XCTAssertEqual(users.first?.lastName, "Tester")
-        XCTAssertEqual(users.first?.renumeration, 125_000.00)
-      }
+      XCTAssertEqual(users.first?.firstName, "John")
+      XCTAssertEqual(users.first?.lastName, "Tester")
+      XCTAssertEqual(users.first?.renumeration, 125_000.00)
     }
   }
 
   // Another Pact test example...
-  func testCreateUser() {
-    try builder.
+  func testCreateUser() async throws {
+    let builder = try makeBuilder()
+
+    try builder
       .uponReceiving("A request to create a user")
-      .given(ProviderState(description: "user does not exist", params: ["first_name": "John", "last_name": "Appleseed"])
-      .withRequest(.POST, regex: #"^/\w+/group/([a-z])+/users$"#, example:"/api/group/whoopeedeedoodah/users") { request in
+      .given("user does not exist")
+      .withRequest(method: .POST, regex: #"^/\w+/group/([a-z])+/users$"#, example: "/api/group/whoopeedeedoodah/users") { request in
+        // You can use matchers and generators here too, but are an anti-pattern.
+        // You should be able to have full control of your requests.
         try request.jsonBody(
-          .like(
+          .equals(
             [
-              // You can use matchers and generators here too, but are an anti-pattern.
-              // You should be able to have full control of your requests.
               "first_name": "John",
               "last_name": "Appleseed"
             ]
@@ -148,19 +132,30 @@ class PassingTestsExample: XCTestCase {
         )
       }
 
-      try await builder.verify { ctx in
-        let apiClient = RestManager(baseUrl: ctx.mockServerURL)
-        let user = try await apiClient.createUser(firstName: "John", lastName: "Appleseed")
+    try await builder.verify { context in
+      let apiClient = RestManager(baseUrl: context.mockServerURL)
+      let user = try await apiClient.createUser(firstName: "John", lastName: "Appleseed")
 
-        XCTAssertEqual(user.firstName, "John")
-        XCTAssertEqual(user.lastName, "Appleseed")
-        XCTAssertFalse(user.identifier.isEmpty)
-      }
+      XCTAssertEqual(user.firstName, "John")
+      XCTAssertEqual(user.lastName, "Appleseed")
+      XCTAssertFalse(user.identifier.isEmpty)
+    }
+  }
+
+  // MARK: - Helpers
+
+  // Each test needs its own `Pact` and `PactBuilder`
+  private func makeBuilder() throws -> PactBuilder {
+    let pact = try Pact(consumer: "Consumer", provider: "Provider")
+      .withSpecification(.v4)
+
+    let pactDirectory = ProcessInfo.processInfo.environment["PACT_OUTPUT_DIR"] ?? "/tmp/pacts"
+    return PactBuilder(pact: pact, config: PactBuilder.Config(pactDirectory: pactDirectory))
   }
 }
 ```
 
-The `PactBuilder` holds all the interactions between your consumer and a provider. As long as the consumer and provider names remain consistent between tests they will be accumulated into the same output pact `.json`.
+As long as the consumer and provider names remain consistent between tests, their interactions accumulate in the same output pact `.json`. Interactions are only ever added to an existing file, so delete it before a full test run to drop the ones you no longer test.
 
 Suggestions to improve this are welcome! See [contributing][contributing].
 
@@ -172,8 +167,8 @@ Generated Pact contracts are written to the directory configured in the `PactBui
   let pact = try Pact(consumer: "Consumer", provider: "Provider")
     .withSpecification(.v4)
 
-  let config = PactBuilder.Config(pactDirectory: ProcessInfo.processInfo.environment["PACT_OUTPUT_DIR"])
-  builder = PactBuilder(pact: pact, config: config)
+  let pactDirectory = ProcessInfo.processInfo.environment["PACT_OUTPUT_DIR"] ?? "/tmp/pacts"
+  let builder = PactBuilder(pact: pact, config: PactBuilder.Config(pactDirectory: pactDirectory))
 ```
 
 ## Sharing Pact contracts
@@ -202,7 +197,7 @@ let provider = ProviderVerifier.Provider(port: 8080)
 // The Pact broker configuration
 let pactBroker = PactBroker(
   url: URL(string: "https://broker.url/")!,
-  auth: auth: .token(PactBroker.APIToken("auth-token")),
+  auth: .token(PactBroker.APIToken("auth-token")),
   providerName: "Your API Service Name"
 )
 
@@ -242,7 +237,7 @@ pactsSource: .files(["/absolute/path/to/file/consumerName-providerName.json"])
 
 ```swift
 // Only the specific Pact files at URL
-pactsSource: .urls([URL(string: "https://some.base.url/location/of/pact/consumerName-providerName.json")])
+pactsSource: .urls([URL(string: "https://some.base.url/location/of/pact/consumerName-providerName.json")!])
 ```
 
 </details>
@@ -256,20 +251,22 @@ To submit the verification results, provide `PactBroker.VerificationResults` obj
 Set the provider version and optional provider version tags. See [version numbers](https://docs.pact.io/pact_broker/pacticipant_version_numbers) for best practices on Pact versioning.
 
 ```swift
+let environment = ProcessInfo.processInfo.environment
+
 let pactBroker = PactBroker(
   url: URL(string: "https://broker.url/")!,
-  auth: .token("auth-token"),
+  auth: .token(PactBroker.APIToken("auth-token")),
   providerName: "Some API Service",
   publishResults: PactBroker.VerificationResults(
-    providerVersion: "v1.0.0+\(ProcessInfo.processInfo.environment["GITHUB_SHA"])",
-    providerTags: ["\(ProcessInfo.processInfo.environment["GITHUB_REF"])"]
+    providerVersion: "v1.0.0+\(environment["GITHUB_SHA"] ?? "local")",
+    providerTags: [environment["GITHUB_REF"] ?? "local"]
   )
 )
 ```
 
 </details>
 
-For a full working example of Provider Verification see `Pact-Linux-Provider` project in [pact-swift-examples][demo-projects] repository.
+For a full working example of Provider Verification see the `Provider` project in the [pact-swift-examples][demo-projects] repository.
 
 ## Matching
 
@@ -285,7 +282,7 @@ In some cases, dates and times may need to be relative to the current date and t
 
 Example generators help you generate random values and define the rules around them.
 
-See [/Sources/ExampleGenerators/][pact-swift-example-generators] for available example generators.
+See [Matcher+Generator.swift][pact-swift-example-generators] for available example generators.
 
 ## Demo projects
 
@@ -297,6 +294,8 @@ See:
 
 - [CODE_OF_CONDUCT.md][code-of-conduct]
 - [CONTRIBUTING.md][contributing]
+- [Architecture][architecture], for how the repositories fit together
+- [MAINTAINING.md][maintaining], for who looks after the project and what support to expect
 
 ## Acknowledgements
 
@@ -304,17 +303,21 @@ This project takes inspiration from [pact-consumer-swift](https://github.com/DiU
 
 Logo and branding images provided by [@cjmlgrto](https://github.com/cjmlgrto).
 
+[architecture]: ./Documentation/ARCHITECTURE.md
 [can-i-deploy]: https://docs.pact.io/pact_broker/can_i_deploy
 [code-of-conduct]: ./CODE_OF_CONDUCT.md
 [contributing]: ./CONTRIBUTING.md
 [demo-projects]: https://github.com/surpher/pact-swift-examples
 
 [license]: LICENSE.md
+[maintaining]: ./MAINTAINING.md
 [pacticipant]: https://docs.pact.io/pact_broker/advanced_topics/pacticipant/
 [pact-broker]: https://docs.pact.io/pact_broker
 [pact-broker-client]: https://github.com/pact-foundation/pact_broker-client
 [pact-docs]: https://docs.pact.io
 [pact-slack]: http://slack.pact.io
-[pact-swift-example-generators]: https://github.com/surpher/PactSwift/tree/main/Sources/ExampleGenerators
-[pact-swift-matchers]: https://github.com/surpher/PactSwift/tree/main/Sources/Matchers
+[pact-specification-v4]: https://github.com/pact-foundation/pact-specification/tree/version-4
+[pact-swift-example-generators]: https://github.com/pact-foundation/pact-swift/blob/main/Sources/Matchers/Matcher%2BGenerator.swift
+[pact-swift-matchers]: https://github.com/pact-foundation/pact-swift/tree/main/Sources/Matchers
 [pact-twitter]: http://twitter.com/pact_up
+[upgrading]: ./Documentation/MIGRATING.md
